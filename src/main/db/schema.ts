@@ -215,7 +215,86 @@ CREATE TABLE IF NOT EXISTS expiry_returns (
 CREATE INDEX IF NOT EXISTS idx_expiry_supplier ON expiry_returns(supplier_id);
 CREATE INDEX IF NOT EXISTS idx_expiry_batch ON expiry_returns(batch_id);
 
--- 13. Full-Text Search Virtual Table for instant auto-complete
+-- 13. Stock Movements Ledger (Audit Trail for every stock change)
+CREATE TABLE IF NOT EXISTS stock_movements (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  batch_id INTEGER NOT NULL REFERENCES product_batches(id) ON DELETE CASCADE,
+  product_name TEXT NOT NULL,
+  batch_no TEXT NOT NULL,
+  movement_type TEXT NOT NULL, -- 'PURCHASE' | 'RETAIL_SALE' | 'WHOLESALE_SALE' | 'SALES_RETURN' | 'EXPIRY_RETURN' | 'ADJUSTMENT'
+  qty_loose_delta INTEGER NOT NULL,
+  balance_after INTEGER NOT NULL,
+  reference_no TEXT DEFAULT '',
+  notes TEXT DEFAULT '',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_stock_mov_product ON stock_movements(product_id);
+CREATE INDEX IF NOT EXISTS idx_stock_mov_batch ON stock_movements(batch_id);
+CREATE INDEX IF NOT EXISTS idx_stock_mov_date ON stock_movements(created_at);
+
+-- 14. Schedule H / H1 / X Prescription Register
+CREATE TABLE IF NOT EXISTS prescriptions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  invoice_id INTEGER REFERENCES invoices(id) ON DELETE CASCADE,
+  invoice_no TEXT NOT NULL,
+  patient_name TEXT NOT NULL,
+  patient_age_gender TEXT DEFAULT '',
+  patient_phone TEXT DEFAULT '',
+  doctor_name TEXT NOT NULL,
+  doctor_reg_no TEXT DEFAULT '',
+  drug_names TEXT NOT NULL,
+  schedule_type TEXT DEFAULT 'H1', -- 'H' | 'H1' | 'X'
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_prescriptions_date ON prescriptions(created_at);
+
+-- 15. Sales Returns & Credit Notes
+CREATE TABLE IF NOT EXISTS sales_returns (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  credit_note_no TEXT UNIQUE NOT NULL,
+  return_date TEXT NOT NULL,
+  original_invoice_id INTEGER REFERENCES invoices(id),
+  original_invoice_no TEXT NOT NULL,
+  customer_id INTEGER,
+  customer_name TEXT NOT NULL,
+  total_refund_amount REAL NOT NULL DEFAULT 0,
+  refund_mode TEXT DEFAULT 'CASH', -- 'CASH' | 'CREDIT_ADJUST'
+  reason TEXT DEFAULT '',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS sales_return_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  return_id INTEGER NOT NULL REFERENCES sales_returns(id) ON DELETE CASCADE,
+  product_id INTEGER NOT NULL,
+  product_name TEXT NOT NULL,
+  batch_id INTEGER NOT NULL,
+  batch_no TEXT NOT NULL,
+  qty_pack INTEGER NOT NULL DEFAULT 0,
+  qty_loose INTEGER NOT NULL DEFAULT 0,
+  refund_amount REAL NOT NULL DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_sales_returns_inv ON sales_returns(original_invoice_id);
+
+-- 16. Onboarded Individual Stores (Multi-Store Daily Ops & Stock)
+CREATE TABLE IF NOT EXISTS stores (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  address TEXT DEFAULT '',
+  phone TEXT DEFAULT '',
+  gstin TEXT DEFAULT '',
+  retail_dl_no TEXT DEFAULT '',
+  wholesale_dl_no TEXT DEFAULT '',
+  operation_mode TEXT DEFAULT 'BOTH', -- 'RETAIL' | 'WHOLESALE' | 'BOTH'
+  is_active INTEGER DEFAULT 0,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 17. Full-Text Search Virtual Table for instant auto-complete
 CREATE VIRTUAL TABLE IF NOT EXISTS products_fts USING fts5(
   name,
   hsn_code,

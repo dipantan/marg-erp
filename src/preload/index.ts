@@ -77,6 +77,21 @@ const apiBridge: IpcApi = {
   balanceSheet: {
     getSummary: () => ipcRenderer.invoke(IPC_CHANNELS.BALANCE_SHEET.GET_SUMMARY)
   },
+  erp: {
+    listStockMovements: (productId?: number) =>
+      ipcRenderer.invoke(IPC_CHANNELS.ERP_ENHANCEMENTS.LIST_STOCK_MOVEMENTS, productId),
+    createStockAdjustment: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.ERP_ENHANCEMENTS.CREATE_STOCK_ADJUSTMENT, input),
+    listPrescriptions: () => ipcRenderer.invoke(IPC_CHANNELS.ERP_ENHANCEMENTS.LIST_PRESCRIPTIONS),
+    listSalesReturns: () => ipcRenderer.invoke(IPC_CHANNELS.ERP_ENHANCEMENTS.LIST_SALES_RETURNS),
+    createSalesReturn: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.ERP_ENHANCEMENTS.CREATE_SALES_RETURN, input),
+    getReportsSummary: () => ipcRenderer.invoke(IPC_CHANNELS.ERP_ENHANCEMENTS.GET_REPORTS_SUMMARY),
+    listStores: () => ipcRenderer.invoke(IPC_CHANNELS.ERP_ENHANCEMENTS.LIST_STORES),
+    createStore: (input) => ipcRenderer.invoke(IPC_CHANNELS.ERP_ENHANCEMENTS.CREATE_STORE, input),
+    setActiveStore: (storeId: number) =>
+      ipcRenderer.invoke(IPC_CHANNELS.ERP_ENHANCEMENTS.SET_ACTIVE_STORE, storeId)
+  },
   menu: {
     onAction: (callback: (action: string) => void) => {
       const listener = (_event: Electron.IpcRendererEvent, action: string): void => {

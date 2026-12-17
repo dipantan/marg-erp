@@ -27,7 +27,15 @@ import type {
   ExpiryReturn,
   CreateExpiryReturnInput,
   BalanceSheetSummary,
-  UpdateStatus
+  UpdateStatus,
+  StockMovement,
+  CreateStockAdjustmentInput,
+  PrescriptionRecord,
+  SalesReturn,
+  CreateSalesReturnInput,
+  ReportsSummary,
+  OnboardedStore,
+  CreateStoreInput
 } from './types'
 
 export const IPC_CHANNELS = {
@@ -101,6 +109,17 @@ export const IPC_CHANNELS = {
   },
   BALANCE_SHEET: {
     GET_SUMMARY: 'balance-sheet:get-summary'
+  },
+  ERP_ENHANCEMENTS: {
+    LIST_STOCK_MOVEMENTS: 'erp:list-stock-movements',
+    CREATE_STOCK_ADJUSTMENT: 'erp:create-stock-adjustment',
+    LIST_PRESCRIPTIONS: 'erp:list-prescriptions',
+    LIST_SALES_RETURNS: 'erp:list-sales-returns',
+    CREATE_SALES_RETURN: 'erp:create-sales-return',
+    GET_REPORTS_SUMMARY: 'erp:get-reports-summary',
+    LIST_STORES: 'erp:list-stores',
+    CREATE_STORE: 'erp:create-store',
+    SET_ACTIVE_STORE: 'erp:set-active-store'
   },
   UPDATER: {
     CHECK: 'updater:check',
@@ -178,6 +197,17 @@ export interface IpcApi {
   }
   balanceSheet: {
     getSummary: () => Promise<ApiResponse<BalanceSheetSummary>>
+  }
+  erp: {
+    listStockMovements: (productId?: number) => Promise<ApiResponse<StockMovement[]>>
+    createStockAdjustment: (input: CreateStockAdjustmentInput) => Promise<ApiResponse<StockMovement>>
+    listPrescriptions: () => Promise<ApiResponse<PrescriptionRecord[]>>
+    listSalesReturns: () => Promise<ApiResponse<SalesReturn[]>>
+    createSalesReturn: (input: CreateSalesReturnInput) => Promise<ApiResponse<SalesReturn>>
+    getReportsSummary: () => Promise<ApiResponse<ReportsSummary>>
+    listStores: () => Promise<ApiResponse<OnboardedStore[]>>
+    createStore: (input: CreateStoreInput) => Promise<ApiResponse<OnboardedStore>>
+    setActiveStore: (storeId: number) => Promise<ApiResponse<OnboardedStore>>
   }
   menu: {
     onAction: (callback: (action: string) => void) => () => void

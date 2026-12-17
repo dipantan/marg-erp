@@ -15,7 +15,10 @@ import type {
   UpdateSupplierInput,
   CreateSupplierPurchaseInput,
   RecordSupplierPaymentInput,
-  CreateExpiryReturnInput
+  CreateExpiryReturnInput,
+  CreateStockAdjustmentInput,
+  CreateSalesReturnInput,
+  CreateStoreInput
 } from '@shared/types'
 import {
   getDatabase,
@@ -35,6 +38,7 @@ import { customerRepository } from '../db/repositories/customerRepository'
 import { invoiceRepository } from '../db/repositories/invoiceRepository'
 import { supplierRepository } from '../db/repositories/supplierRepository'
 import { expiryReturnRepository } from '../db/repositories/expiryReturnRepository'
+import { erpEnhancementsRepository } from '../db/repositories/erpEnhancementsRepository'
 import { printInvoiceSilent } from '../printing/printService'
 
 function wrapHandler<TArgs extends unknown[], TResult>(
@@ -409,6 +413,70 @@ export function registerIpcHandlers(): void {
     IPC_CHANNELS.BALANCE_SHEET.GET_SUMMARY,
     wrapHandler(async () => {
       return supplierRepository.getBalanceSheetSummary()
+    })
+  )
+
+  // ERP Enhancements: Stock Ledger, Schedule H1 Prescriptions, Sales Returns, GST & Profit Reports
+  ipcMain.handle(
+    IPC_CHANNELS.ERP_ENHANCEMENTS.LIST_STOCK_MOVEMENTS,
+    wrapHandler(async (productId?: number) => {
+      return erpEnhancementsRepository.listStockMovements(productId)
+    })
+  )
+
+  ipcMain.handle(
+    IPC_CHANNELS.ERP_ENHANCEMENTS.CREATE_STOCK_ADJUSTMENT,
+    wrapHandler(async (input: CreateStockAdjustmentInput) => {
+      return erpEnhancementsRepository.createStockAdjustment(input)
+    })
+  )
+
+  ipcMain.handle(
+    IPC_CHANNELS.ERP_ENHANCEMENTS.LIST_PRESCRIPTIONS,
+    wrapHandler(async () => {
+      return erpEnhancementsRepository.listPrescriptions()
+    })
+  )
+
+  ipcMain.handle(
+    IPC_CHANNELS.ERP_ENHANCEMENTS.LIST_SALES_RETURNS,
+    wrapHandler(async () => {
+      return erpEnhancementsRepository.listSalesReturns()
+    })
+  )
+
+  ipcMain.handle(
+    IPC_CHANNELS.ERP_ENHANCEMENTS.CREATE_SALES_RETURN,
+    wrapHandler(async (input: CreateSalesReturnInput) => {
+      return erpEnhancementsRepository.createSalesReturn(input)
+    })
+  )
+
+  ipcMain.handle(
+    IPC_CHANNELS.ERP_ENHANCEMENTS.GET_REPORTS_SUMMARY,
+    wrapHandler(async () => {
+      return erpEnhancementsRepository.getReportsSummary()
+    })
+  )
+
+  ipcMain.handle(
+    IPC_CHANNELS.ERP_ENHANCEMENTS.LIST_STORES,
+    wrapHandler(async () => {
+      return erpEnhancementsRepository.listStores()
+    })
+  )
+
+  ipcMain.handle(
+    IPC_CHANNELS.ERP_ENHANCEMENTS.CREATE_STORE,
+    wrapHandler(async (input: CreateStoreInput) => {
+      return erpEnhancementsRepository.createStore(input)
+    })
+  )
+
+  ipcMain.handle(
+    IPC_CHANNELS.ERP_ENHANCEMENTS.SET_ACTIVE_STORE,
+    wrapHandler(async (storeId: number) => {
+      return erpEnhancementsRepository.setActiveStore(storeId)
     })
   )
 }

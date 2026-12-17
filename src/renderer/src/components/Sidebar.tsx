@@ -7,7 +7,8 @@ import {
   Database,
   Building2,
   Wallet,
-  RotateCcw
+  RotateCcw,
+  BarChart3
 } from 'lucide-react'
 
 export type NavTab =
@@ -17,6 +18,7 @@ export type NavTab =
   | 'customers'
   | 'balanceSheet'
   | 'expiryReturns'
+  | 'reports'
   | 'database'
   | 'settings'
 
@@ -91,6 +93,16 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => 
           <RotateCcw size={14} color="#ef4444" />
           <span className="nav-item-title">Expiry Returns</span>
           <span className="nav-shortcut-tag">Alt+6</span>
+        </button>
+
+        <button
+          className={`desktop-nav-item ${currentTab === 'reports' ? 'active' : ''}`}
+          onClick={() => onSelectTab('reports')}
+          title="Alt+9: GST, Profit, Stock Ledger, Sales Returns & Schedule H1"
+        >
+          <BarChart3 size={14} color="#38bdf8" />
+          <span className="nav-item-title">Reports &amp; GST</span>
+          <span className="nav-shortcut-tag">Alt+9</span>
         </button>
       </div>
 

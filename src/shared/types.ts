@@ -410,3 +410,151 @@ export interface UpdateStatus {
   bytesPerSecond?: number
   error?: string
 }
+
+// 1. Multi-Unit & Stock Movement Ledger
+export type StockMovementType =
+  | 'PURCHASE'
+  | 'RETAIL_SALE'
+  | 'WHOLESALE_SALE'
+  | 'SALES_RETURN'
+  | 'EXPIRY_RETURN'
+  | 'ADJUSTMENT'
+
+export interface StockMovement {
+  id: number
+  productId: number
+  batchId: number
+  productName: string
+  batchNo: string
+  movementType: StockMovementType
+  qtyLooseDelta: number
+  balanceAfter: number
+  referenceNo: string
+  notes: string
+  createdAt: string
+}
+
+export interface CreateStockAdjustmentInput {
+  productId: number
+  batchId: number
+  qtyLooseDelta: number
+  notes: string
+}
+
+// 3. Schedule H / H1 / X Prescription Register
+export type ScheduleType = 'NONE' | 'H' | 'H1' | 'X'
+
+export interface PrescriptionRecord {
+  id: number
+  invoiceId?: number
+  invoiceNo: string
+  patientName: string
+  patientAgeGender: string
+  patientPhone: string
+  doctorName: string
+  doctorRegNo: string
+  drugNames: string
+  scheduleType: ScheduleType
+  createdAt: string
+}
+
+// 4. Sales Return & Credit Note
+export interface SalesReturnItemInput {
+  productId: number
+  productName: string
+  batchId: number
+  batchNo: string
+  qtyPack: number
+  qtyLoose: number
+  refundAmount: number
+}
+
+export interface CreateSalesReturnInput {
+  originalInvoiceId?: number
+  originalInvoiceNo: string
+  customerId?: number
+  customerName: string
+  refundMode: 'CASH' | 'CREDIT_ADJUST'
+  reason: string
+  items: SalesReturnItemInput[]
+}
+
+export interface SalesReturn {
+  id: number
+  creditNoteNo: string
+  returnDate: string
+  originalInvoiceId?: number
+  originalInvoiceNo: string
+  customerId?: number
+  customerName: string
+  totalRefundAmount: number
+  refundMode: 'CASH' | 'CREDIT_ADJUST'
+  reason: string
+  createdAt: string
+  items?: SalesReturnItemInput[]
+}
+
+// 5. GST & Profit Reports
+export interface GstSlabSummary {
+  gstPercent: number
+  taxableAmount: number
+  cgstAmount: number
+  sgstAmount: number
+  totalTax: number
+  invoiceCount: number
+}
+
+export interface HsnSalesSummary {
+  hsnCode: string
+  totalQtyStrips: number
+  taxableAmount: number
+  cgstAmount: number
+  sgstAmount: number
+  totalAmount: number
+}
+
+export interface ProductProfitSummary {
+  productName: string
+  totalQtyStrips: number
+  revenue: number
+  purchaseCost: number
+  grossProfit: number
+  marginPercent: number
+}
+
+export interface ReportsSummary {
+  gstSlabs: GstSlabSummary[]
+  hsnSummary: HsnSalesSummary[]
+  productProfits: ProductProfitSummary[]
+  b2bTotal: number
+  b2cTotal: number
+  totalRevenue: number
+  totalTax: number
+  totalGrossProfit: number
+}
+
+// Multi-Store Onboarding & Daily Operation Mode
+export type OperationMode = 'RETAIL' | 'WHOLESALE' | 'BOTH'
+
+export interface OnboardedStore {
+  id: number
+  name: string
+  address: string
+  phone: string
+  gstin: string
+  retailDlNo: string
+  wholesaleDlNo: string
+  operationMode: OperationMode
+  isActive: boolean
+  createdAt: string
+}
+
+export interface CreateStoreInput {
+  name: string
+  address?: string
+  phone?: string
+  gstin?: string
+  retailDlNo?: string
+  wholesaleDlNo?: string
+  operationMode: OperationMode
+}

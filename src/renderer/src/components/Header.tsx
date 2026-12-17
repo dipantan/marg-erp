@@ -36,6 +36,11 @@ const tabMeta: Record<NavTab, { section: string; title: string; hint: string }> 
     title: 'Expiry Medicine Returns to Supplier (মেয়াদোত্তীর্ণ ওষুধ ফেরত)',
     hint: 'F9'
   },
+  reports: {
+    section: 'ANALYTICS & COMPLIANCE',
+    title: 'GST, Profit, Stock Ledger, Sales Returns & Schedule H1',
+    hint: 'Alt+9'
+  },
   settings: {
     section: 'MASTERS',
     title: 'Store Configuration, Form 20/21 & Compliance',

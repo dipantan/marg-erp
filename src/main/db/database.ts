@@ -116,6 +116,63 @@ function runMigrations(db: Database.Database): void {
       console.warn('Migration error on store_settings.is_production_mode:', err)
     }
   }
+
+  // 5. products: strips_per_box & schedule_type
+  if (!checkColumn('products', 'strips_per_box')) {
+    try {
+      db.exec(`ALTER TABLE products ADD COLUMN strips_per_box INTEGER DEFAULT 10;`)
+    } catch (err) {
+      console.warn('Migration error on products.strips_per_box:', err)
+    }
+  }
+  if (!checkColumn('products', 'schedule_type')) {
+    try {
+      db.exec(`ALTER TABLE products ADD COLUMN schedule_type TEXT DEFAULT 'NONE';`)
+    } catch (err) {
+      console.warn('Migration error on products.schedule_type:', err)
+    }
+  }
+
+  // 6. customers: credit_limit
+  if (!checkColumn('customers', 'credit_limit')) {
+    try {
+      db.exec(`ALTER TABLE customers ADD COLUMN credit_limit REAL DEFAULT 0;`)
+    } catch (err) {
+      console.warn('Migration error on customers.credit_limit:', err)
+    }
+  }
+
+  // 7. invoices: is_challan & invoice_items: scheme_free_qty
+  if (!checkColumn('invoices', 'is_challan')) {
+    try {
+      db.exec(`ALTER TABLE invoices ADD COLUMN is_challan INTEGER DEFAULT 0;`)
+    } catch (err) {
+      console.warn('Migration error on invoices.is_challan:', err)
+    }
+  }
+  if (!checkColumn('invoice_items', 'scheme_free_qty')) {
+    try {
+      db.exec(`ALTER TABLE invoice_items ADD COLUMN scheme_free_qty INTEGER DEFAULT 0;`)
+    } catch (err) {
+      console.warn('Migration error on invoice_items.scheme_free_qty:', err)
+    }
+  }
+
+  // 8. Multi-store support: store_id on product_batches and invoices
+  if (!checkColumn('product_batches', 'store_id')) {
+    try {
+      db.exec(`ALTER TABLE product_batches ADD COLUMN store_id INTEGER DEFAULT 1;`)
+    } catch (err) {
+      console.warn('Migration error on product_batches.store_id:', err)
+    }
+  }
+  if (!checkColumn('invoices', 'store_id')) {
+    try {
+      db.exec(`ALTER TABLE invoices ADD COLUMN store_id INTEGER DEFAULT 1;`)
+    } catch (err) {
+      console.warn('Migration error on invoices.store_id:', err)
+    }
+  }
 }
 
 export function initDatabase(): Database.Database {

@@ -1,6 +1,6 @@
-import React, { useState } from 'react'
-import { Building2, Save, CheckCircle } from 'lucide-react'
-import type { StoreSettings } from '@shared/types'
+import React, { useState, useEffect, useCallback } from 'react'
+import { Building2, Save, CheckCircle, Plus, Store } from 'lucide-react'
+import type { StoreSettings, OnboardedStore, OperationMode } from '@shared/types'
 
 interface StoreSettingsViewProps {
   store: StoreSettings | null
@@ -12,6 +12,55 @@ export const StoreSettingsView: React.FC<StoreSettingsViewProps> = ({ store, onU
   const [prevStore, setPrevStore] = useState<StoreSettings | null>(null)
   const [saving, setSaving] = useState(false)
   const [saveSuccess, setSaveSuccess] = useState(false)
+
+  // Multi-Store Onboarding state
+  const [stores, setStores] = useState<OnboardedStore[]>([])
+  const [newStoreName, setNewStoreName] = useState('')
+  const [newStorePhone, setNewStorePhone] = useState('')
+  const [newStoreGstin, setNewStoreGstin] = useState('')
+  const [newStoreRetailDl, setNewStoreRetailDl] = useState('')
+  const [newStoreWholesaleDl, setNewStoreWholesaleDl] = useState('')
+  const [newStoreMode, setNewStoreMode] = useState<OperationMode>('BOTH')
+
+  const loadStores = useCallback(async () => {
+    if (!window.api?.erp?.listStores) return
+    const res = await window.api.erp.listStores()
+    if (res.success && res.data) {
+      setStores(res.data)
+    }
+  }, [])
+
+  useEffect(() => {
+    loadStores()
+  }, [loadStores])
+
+  const handleOnboardStore = async (e: React.FormEvent): Promise<void> => {
+    e.preventDefault()
+    if (!newStoreName.trim()) return
+    const res = await window.api.erp.createStore({
+      name: newStoreName.trim(),
+      phone: newStorePhone.trim(),
+      gstin: newStoreGstin.trim(),
+      retailDlNo: newStoreRetailDl.trim(),
+      wholesaleDlNo: newStoreWholesaleDl.trim(),
+      operationMode: newStoreMode
+    })
+    if (res.success) {
+      setNewStoreName('')
+      setNewStorePhone('')
+      setNewStoreGstin('')
+      setNewStoreRetailDl('')
+      setNewStoreWholesaleDl('')
+      await loadStores()
+    }
+  }
+
+  const handleSwitchStore = async (storeId: number): Promise<void> => {
+    const res = await window.api.erp.setActiveStore(storeId)
+    if (res.success) {
+      await loadStores()
+    }
+  }
 
   if (store && store !== prevStore) {
     setPrevStore(store)
@@ -244,6 +293,110 @@ export const StoreSettingsView: React.FC<StoreSettingsViewProps> = ({ store, onU
           </div>
         </div>
       </form>
+
+      {/* Multi-Store Onboarding & Daily Operation Mode */}
+      <div className="card" style={{ width: '100%', marginTop: '16px' }}>
+        <div className="card-header">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Store size={18} color="#38bdf8" />
+            <h2 className="card-title">Onboarded Individual Stores (Multi-Store Daily Ops)</h2>
+          </div>
+          <span className="badge badge-info">{stores.length} Store(s) Saved</span>
+        </div>
+
+        <div className="table-container" style={{ marginBottom: '16px' }}>
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Store Name</th>
+                <th>Operation Mode</th>
+                <th>GSTIN</th>
+                <th>Phone</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {stores.map((s) => (
+                <tr key={s.id}>
+                  <td className="font-semibold">{s.name}</td>
+                  <td>
+                    <span className="badge badge-info">{s.operationMode}</span>
+                  </td>
+                  <td className="font-mono text-xs">{s.gstin || '-'}</td>
+                  <td>{s.phone || '-'}</td>
+                  <td>
+                    {s.isActive ? (
+                      <span className="badge badge-success">Active for Daily Ops</span>
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => handleSwitchStore(s.id)}
+                      >
+                        Set Active
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <form onSubmit={handleOnboardStore} style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
+          <input
+            type="text"
+            className="input-text"
+            placeholder="New Store Name *"
+            value={newStoreName}
+            onChange={(e) => setNewStoreName(e.target.value)}
+            required
+          />
+          <select
+            className="input-text"
+            value={newStoreMode}
+            onChange={(e) => setNewStoreMode(e.target.value as OperationMode)}
+          >
+            <option value="BOTH">Mode: Retail + Wholesale</option>
+            <option value="RETAIL">Mode: Retail Only (Pack + Cutting)</option>
+            <option value="WHOLESALE">Mode: Wholesale Only (Full Pack)</option>
+          </select>
+          <input
+            type="text"
+            className="input-text"
+            placeholder="Phone"
+            value={newStorePhone}
+            onChange={(e) => setNewStorePhone(e.target.value)}
+          />
+          <input
+            type="text"
+            className="input-text"
+            placeholder="GSTIN"
+            value={newStoreGstin}
+            onChange={(e) => setNewStoreGstin(e.target.value)}
+          />
+          <input
+            type="text"
+            className="input-text"
+            placeholder="Retail DL (Form 20/21)"
+            value={newStoreRetailDl}
+            onChange={(e) => setNewStoreRetailDl(e.target.value)}
+          />
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <input
+              type="text"
+              className="input-text"
+              placeholder="Wholesale DL (20B/21B)"
+              value={newStoreWholesaleDl}
+              onChange={(e) => setNewStoreWholesaleDl(e.target.value)}
+            />
+            <button type="submit" className="btn btn-primary btn-sm" style={{ whiteSpace: 'nowrap' }}>
+              <Plus size={14} />
+              <span>Onboard Store</span>
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   )
 }

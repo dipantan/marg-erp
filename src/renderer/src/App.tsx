@@ -10,6 +10,7 @@ import { InvoicesView } from './views/InvoicesView'
 import { CustomersView } from './views/CustomersView'
 import { BalanceSheetView } from './views/BalanceSheetView'
 import { ExpiryReturnsView } from './views/ExpiryReturnsView'
+import { ReportsView } from './views/ReportsView'
 import { DatabaseView } from './views/DatabaseView'
 import { StoreSettingsView } from './views/StoreSettingsView'
 import { CashMemoPrint } from './components/CashMemoPrint'
@@ -374,6 +375,9 @@ export const App: React.FC = () => {
         } else if (e.key === '8') {
           e.preventDefault()
           setCurrentTab('database')
+        } else if (e.key === '9') {
+          e.preventDefault()
+          setCurrentTab('reports')
         }
       }
     }
@@ -476,6 +480,18 @@ export const App: React.FC = () => {
             {currentTab === 'expiryReturns' && (
               <ExpiryReturnsView
                 store={storeSettings}
+                onStockUpdated={() => {
+                  loadItems()
+                  loadExpiringSoon()
+                  loadStats()
+                }}
+              />
+            )}
+
+            {currentTab === 'reports' && (
+              <ReportsView
+                items={items}
+                invoices={invoices}
                 onStockUpdated={() => {
                   loadItems()
                   loadExpiringSoon()
