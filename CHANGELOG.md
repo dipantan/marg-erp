@@ -1,4 +1,10 @@
 
+## [v0.1.10] - 2026-12-19
+
+- Fixed non-editable form inputs across the entire app (removed blocking user-select: none and enforced editable/no-drag input rules)
+- Replaced remaining legacy default store seed (Janata Medical) with M/S BHOWMIK MEDICAL (Buniadpur Pir Tala) across seed data, fallbacks, and automatic migrations
+
+
 ## [v0.1.9] - 2026-12-19
 
 - Set M/S BHOWMIK MEDICAL (Buniadpur Pir Tala) as the default store profile with automatic migration for existing databases

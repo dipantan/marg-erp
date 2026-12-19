@@ -523,8 +523,14 @@ export const App: React.FC = () => {
                 stats={dbStats}
                 appInfo={appInfo}
                 onRefresh={async () => {
-                  await loadStats()
-                  await loadAppInfo()
+                  await Promise.all([
+                    loadStats(),
+                    loadAppInfo(),
+                    loadItems(),
+                    loadExpiringSoon(),
+                    loadCustomers(),
+                    loadInvoices()
+                  ])
                 }}
               />
             )}
