@@ -173,6 +173,23 @@ function runMigrations(db: Database.Database): void {
       console.warn('Migration error on invoices.store_id:', err)
     }
   }
+
+  // 9. Migrate default demo store name to M/S BHOWMIK MEDICAL if still on old default
+  try {
+    db.prepare(
+      `UPDATE store_settings
+       SET store_name = 'M/S BHOWMIK MEDICAL',
+           address_line1 = 'BUNIADPUR PIR TALA, P.O-BUNIADPUR',
+           district_state = 'DAKSHIN DINAJPUR, 19-WEST BENGAL',
+           mobile = '9733178706',
+           delivery_phone = '9733178706',
+           drug_lic_no = 'WB/DDP/NBO/R/791800 WB/DDP/BIO/R/791800',
+           updated_at = CURRENT_TIMESTAMP
+       WHERE id = 1 AND store_name = 'M/S JANATA MEDICAL STORES'`
+    ).run()
+  } catch (err) {
+    console.warn('Migration error updating default store_settings:', err)
+  }
 }
 
 export function initDatabase(): Database.Database {

@@ -41,6 +41,11 @@ const tabMeta: Record<NavTab, { section: string; title: string; hint: string }> 
     title: 'GST, Profit, Stock Ledger, Sales Returns & Schedule H1',
     hint: 'Alt+9'
   },
+  stores: {
+    section: 'MULTI-STORE',
+    title: 'Store Onboarding & Active Store Switcher',
+    hint: 'Alt+0'
+  },
   settings: {
     section: 'MASTERS',
     title: 'Store Configuration, Form 20/21 & Compliance',

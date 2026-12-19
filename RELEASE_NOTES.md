@@ -1,8 +1,8 @@
 # What's New in this Release
 
 Write your release notes here before running `yarn release`:
-- Added Reports & GST module (Alt+9): GSTR-1 Tax Slab Summary, HSN-Wise Sales Summary, and Medicine-Wise Profitability & Margin
-- Added Stock Movement Audit Ledger & Audited Stock Adjustment
-- Added Sales Returns & Credit Notes with automatic stock restoration and customer due adjustment
-- Added Schedule H / H1 / X Prescription Supply Register
-- Added Multi-Store Onboarding & Daily Operation Mode (Retail vs Wholesale) with automatic store profile sync for Cash Memo printing
+- Set M/S BHOWMIK MEDICAL (Buniadpur Pir Tala) as the default store profile with automatic migration for existing databases
+- Added dedicated Store Onboarding menu (Alt+0) for managing multiple stores and active daily operation mode
+- Fixed Expiry Date input in Add Medicine and Add Batch modals by switching to fast MM/YY text entry
+- Added duplicate medicine warning with 1-click "+ Add Batch" shortcut to prevent duplicate entries
+- Reordered Add Medicine form fields to match pharmacy workflow (Name, Packing, Unit, HSN, Company, Batch, Expiry, MRP, GST, Last Amount)

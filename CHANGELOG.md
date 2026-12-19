@@ -1,4 +1,13 @@
 
+## [v0.1.8] - 2026-12-17
+
+- Added Reports & GST module (Alt+9): GSTR-1 Tax Slab Summary, HSN-Wise Sales Summary, and Medicine-Wise Profitability & Margin
+- Added Stock Movement Audit Ledger & Audited Stock Adjustment
+- Added Sales Returns & Credit Notes with automatic stock restoration and customer due adjustment
+- Added Schedule H / H1 / X Prescription Supply Register
+- Added Multi-Store Onboarding & Daily Operation Mode (Retail vs Wholesale) with automatic store profile sync for Cash Memo printing
+
+
 ## [v0.1.7] - 2026-11-22
 
 - Fixed hardcoded version display across the entire app; dynamically binds to real installed package version in About dialog, TitleBar, and Status Bar

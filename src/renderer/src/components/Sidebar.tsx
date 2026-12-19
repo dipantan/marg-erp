@@ -8,7 +8,8 @@ import {
   Building2,
   Wallet,
   RotateCcw,
-  BarChart3
+  BarChart3,
+  Store
 } from 'lucide-react'
 
 export type NavTab =
@@ -19,6 +20,7 @@ export type NavTab =
   | 'balanceSheet'
   | 'expiryReturns'
   | 'reports'
+  | 'stores'
   | 'database'
   | 'settings'
 
@@ -108,6 +110,16 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, onSelectTab }) => 
 
       <div className="nav-tree-section">
         <div className="nav-tree-header">SYSTEM & MASTERS</div>
+
+        <button
+          className={`desktop-nav-item ${currentTab === 'stores' ? 'active' : ''}`}
+          onClick={() => onSelectTab('stores')}
+          title="Alt+0: Onboard & Switch Individual Stores"
+        >
+          <Store size={14} color="#38bdf8" />
+          <span className="nav-item-title">Store Onboarding</span>
+          <span className="nav-shortcut-tag">Alt+0</span>
+        </button>
 
         <button
           className={`desktop-nav-item ${currentTab === 'settings' ? 'active' : ''}`}

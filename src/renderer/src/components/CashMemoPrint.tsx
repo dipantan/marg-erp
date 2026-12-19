@@ -160,7 +160,7 @@ export const CashMemoPrint: React.FC<CashMemoPrintProps> = ({ invoice, store, on
         <div className="memo-header-grid">
           {/* Store Information */}
           <div className="memo-store-box">
-            <h2 className="memo-store-name">{store?.storeName || 'M/S JANATA MEDICAL STORES'}</h2>
+            <h2 className="memo-store-name">{store?.storeName || 'M/S BHOWMIK MEDICAL'}</h2>
             <div className="memo-tagline">{store?.tagline || '(Chemist & druggist)'}</div>
             <div className="memo-address">
               {store?.address || 'TOWN- BUNIADPUR, P.O-BUNIADPUR, DIST -DAKSHIN DINAJPUR'}
@@ -367,7 +367,7 @@ export const CashMemoPrint: React.FC<CashMemoPrintProps> = ({ invoice, store, on
             (Reg No: {store?.pharmacistRegNo || 'A-29233'})
           </div>
           <div style={{ fontStyle: 'italic', fontWeight: 'bold' }}>
-            For {store?.storeName || 'M/S JANATA MEDICAL STORES'}
+            For {store?.storeName || 'M/S BHOWMIK MEDICAL'}
           </div>
         </div>
       </div>

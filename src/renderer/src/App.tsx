@@ -11,6 +11,7 @@ import { CustomersView } from './views/CustomersView'
 import { BalanceSheetView } from './views/BalanceSheetView'
 import { ExpiryReturnsView } from './views/ExpiryReturnsView'
 import { ReportsView } from './views/ReportsView'
+import { StoresView } from './views/StoresView'
 import { DatabaseView } from './views/DatabaseView'
 import { StoreSettingsView } from './views/StoreSettingsView'
 import { CashMemoPrint } from './components/CashMemoPrint'
@@ -378,6 +379,9 @@ export const App: React.FC = () => {
         } else if (e.key === '9') {
           e.preventDefault()
           setCurrentTab('reports')
+        } else if (e.key === '0') {
+          e.preventDefault()
+          setCurrentTab('stores')
         }
       }
     }
@@ -496,6 +500,16 @@ export const App: React.FC = () => {
                   loadItems()
                   loadExpiringSoon()
                   loadStats()
+                }}
+              />
+            )}
+
+            {currentTab === 'stores' && (
+              <StoresView
+                onStoreSwitched={async () => {
+                  await loadStoreSettings()
+                  await loadItems()
+                  await loadInvoices()
                 }}
               />
             )}

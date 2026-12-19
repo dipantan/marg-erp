@@ -38,7 +38,7 @@ export const WindowsTitleBar: React.FC<WindowsTitleBarProps> = ({ storeName }) =
         <span className="font-semibold text-slate-200">Marg ERP 9+ Enterprise</span>
         <span className="text-slate-500">•</span>
         <span className="text-indigo-400 font-medium">
-          {storeName || 'M/S JANATA MEDICAL STORES'}
+          {storeName || 'M/S BHOWMIK MEDICAL'}
         </span>
         <span className="text-slate-500">•</span>
         <span className="text-slate-400 text-xs">100% Offline Mode</span>

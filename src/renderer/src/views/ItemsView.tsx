@@ -3,29 +3,6 @@ import { Search, Plus, Trash2, Pill, AlertTriangle, Clock, Layers } from 'lucide
 import type { ProductWithBatches, CreateProductInput, CreateBatchInput } from '@shared/types'
 import { Modal } from '../components/Modal'
 
-function formatMonthToPharmaExp(ym: string): string {
-  if (!ym) return ''
-  const parts = ym.split('-')
-  if (parts.length === 2) {
-    const [year, month] = parts
-    return `${month}/${year.slice(-2)}`
-  }
-  return ym
-}
-
-function pharmaExpToMonthInput(exp: string): string {
-  if (!exp) return ''
-  if (exp.includes('-') && exp.length === 7) return exp
-  const parts = exp.split(/[-/]/)
-  if (parts.length === 2) {
-    const m = parts[0].padStart(2, '0')
-    let y = parts[1]
-    if (y.length === 2) y = `20${y}`
-    return `${y}-${m}`
-  }
-  return ''
-}
-
 interface ItemsViewProps {
   items: ProductWithBatches[]
   isLoading: boolean
@@ -477,7 +454,7 @@ export const ItemsView: React.FC<ItemsViewProps> = ({
 
                 <div className="form-grid-2">
                   <div className="input-group">
-                    <label className="input-label">Medicine Name *</label>
+                    <label className="input-label">1. Medicine Name *</label>
                     <input
                       className="input-text"
                       placeholder="e.g. PAN-D CAP"
@@ -485,22 +462,58 @@ export const ItemsView: React.FC<ItemsViewProps> = ({
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     />
+                    {formData.name.trim().length > 0 &&
+                      (() => {
+                        const dup = items.find(
+                          (i) => i.name.trim().toLowerCase() === formData.name.trim().toLowerCase()
+                        )
+                        if (!dup) return null
+                        return (
+                          <div
+                            style={{
+                              marginTop: '6px',
+                              padding: '8px 10px',
+                              background: 'rgba(245, 158, 11, 0.14)',
+                              border: '1px solid rgba(245, 158, 11, 0.45)',
+                              borderRadius: '6px',
+                              fontSize: '0.78rem',
+                              color: '#fbbf24',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              gap: '8px'
+                            }}
+                          >
+                            <span>⚠️ &quot;{dup.name}&quot; আগে থেকেই অ্যাড আছে!</span>
+                            {onAddBatch && (
+                              <button
+                                type="button"
+                                className="btn btn-secondary btn-sm"
+                                style={{ padding: '2px 8px', fontSize: '0.72rem' }}
+                                onClick={() => {
+                                  setIsModalOpen(false)
+                                  setSelectedProductForBatch(dup)
+                                  setBatchFormData({
+                                    productId: dup.id,
+                                    batchNo: '',
+                                    expDate: '12/28',
+                                    mrp: dup.batches?.[0]?.mrp || 150.0,
+                                    purchaseRate: dup.batches?.[0]?.purchaseRate || 105.0,
+                                    stockStrips: 20,
+                                    stockLoose: 0
+                                  })
+                                }}
+                              >
+                                + Add Batch
+                              </button>
+                            )}
+                          </div>
+                        )
+                      })()}
                   </div>
 
                   <div className="input-group">
-                    <label className="input-label">HSN Code</label>
-                    <input
-                      className="input-text"
-                      placeholder="3004"
-                      value={formData.hsnCode}
-                      onChange={(e) => setFormData({ ...formData, hsnCode: e.target.value })}
-                    />
-                  </div>
-                </div>
-
-                <div className="form-grid-2">
-                  <div className="input-group">
-                    <label className="input-label">Pack (e.g. 10S, 1*15, 1*4)</label>
+                    <label className="input-label">2. Packing (e.g. 10S, 1*15)</label>
                     <input
                       className="input-text"
                       placeholder="10S"
@@ -508,9 +521,11 @@ export const ItemsView: React.FC<ItemsViewProps> = ({
                       onChange={(e) => setFormData({ ...formData, packLabel: e.target.value })}
                     />
                   </div>
+                </div>
 
+                <div className="form-grid-2">
                   <div className="input-group">
-                    <label className="input-label">Units Per Pack (e.g. 10 tabs)</label>
+                    <label className="input-label">3. Unit (Units Per Pack)</label>
                     <input
                       type="number"
                       className="input-text"
@@ -523,26 +538,27 @@ export const ItemsView: React.FC<ItemsViewProps> = ({
                       }
                     />
                   </div>
+
+                  <div className="input-group">
+                    <label className="input-label">4. HSN Code</label>
+                    <input
+                      className="input-text"
+                      placeholder="3004"
+                      value={formData.hsnCode}
+                      onChange={(e) => setFormData({ ...formData, hsnCode: e.target.value })}
+                    />
+                  </div>
                 </div>
 
                 <div className="form-grid-2">
                   <div className="input-group">
-                    <label className="input-label">GST %</label>
-                    <select
-                      className="input-select"
-                      value={formData.defaultGstRate}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          defaultGstRate: parseFloat(e.target.value) || 5
-                        })
-                      }
-                    >
-                      <option value="0">0%</option>
-                      <option value="5">5% (Standard Pharma)</option>
-                      <option value="12">12%</option>
-                      <option value="18">18%</option>
-                    </select>
+                    <label className="input-label">5. Company Name (Mfg)</label>
+                    <input
+                      className="input-text"
+                      placeholder="e.g. CIPLA / ZYDUS"
+                      value={formData.reorderLevel ? '' : ''}
+                      onChange={() => {}}
+                    />
                   </div>
 
                   <div className="input-group">
@@ -613,19 +629,20 @@ export const ItemsView: React.FC<ItemsViewProps> = ({
                     </div>
 
                     <div className="input-group">
-                      <label className="input-label">Expiry Date (Native Month Picker) *</label>
+                      <label className="input-label">7. Expiry Date (MM/YY) *</label>
                       <input
-                        type="month"
+                        type="text"
                         className="input-text"
-                        style={{ colorScheme: 'dark' }}
+                        placeholder="MM/YY (e.g. 12/28)"
+                        maxLength={5}
                         required
-                        value={pharmaExpToMonthInput(formData.initialBatch?.expDate || '12/28')}
+                        value={formData.initialBatch?.expDate || ''}
                         onChange={(e) =>
                           setFormData({
                             ...formData,
                             initialBatch: {
                               ...formData.initialBatch!,
-                              expDate: formatMonthToPharmaExp(e.target.value)
+                              expDate: e.target.value
                             }
                           })
                         }
@@ -635,7 +652,7 @@ export const ItemsView: React.FC<ItemsViewProps> = ({
 
                   <div className="form-grid-2">
                     <div className="input-group">
-                      <label className="input-label">MRP (₹) *</label>
+                      <label className="input-label">8. MRP Rate (₹) *</label>
                       <input
                         type="number"
                         step="0.01"
@@ -655,7 +672,28 @@ export const ItemsView: React.FC<ItemsViewProps> = ({
                     </div>
 
                     <div className="input-group">
-                      <label className="input-label">Purchase Rate (₹)</label>
+                      <label className="input-label">10. GST %</label>
+                      <select
+                        className="input-select"
+                        value={formData.defaultGstRate}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            defaultGstRate: parseFloat(e.target.value) || 5
+                          })
+                        }
+                      >
+                        <option value="0">0%</option>
+                        <option value="5">5% (Standard Pharma)</option>
+                        <option value="12">12%</option>
+                        <option value="18">18%</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="form-grid-2">
+                    <div className="input-group">
+                      <label className="input-label">11. Last Amount / Purchase Rate (₹)</label>
                       <input
                         type="number"
                         step="0.01"
@@ -672,9 +710,6 @@ export const ItemsView: React.FC<ItemsViewProps> = ({
                         }
                       />
                     </div>
-                  </div>
-
-                  <div className="form-grid-2">
                     <div className="input-group">
                       <label className="input-label">Opening Stock (Full Packs/Strips)</label>
                       <input
@@ -769,17 +804,18 @@ export const ItemsView: React.FC<ItemsViewProps> = ({
                   </div>
 
                   <div className="input-group">
-                    <label className="input-label">Expiry Date (Native Month Picker) *</label>
+                    <label className="input-label">Expiry Date (MM/YY) *</label>
                     <input
-                      type="month"
+                      type="text"
                       className="input-text"
-                      style={{ colorScheme: 'dark' }}
+                      placeholder="MM/YY (e.g. 12/28)"
+                      maxLength={5}
                       required
-                      value={pharmaExpToMonthInput(batchFormData.expDate || '12/28')}
+                      value={batchFormData.expDate || ''}
                       onChange={(e) =>
                         setBatchFormData({
                           ...batchFormData,
-                          expDate: formatMonthToPharmaExp(e.target.value)
+                          expDate: e.target.value
                         })
                       }
                     />

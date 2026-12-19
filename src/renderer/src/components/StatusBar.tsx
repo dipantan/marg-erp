@@ -44,7 +44,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({
       <div className="statusbar-pane flex-1 min-w-0">
         <span className="text-slate-400">Store:</span>
         <span className="font-semibold text-slate-200 truncate">
-          {storeName || 'M/S JANATA MEDICAL STORES'}
+          {storeName || 'M/S BHOWMIK MEDICAL'}
           {storeCity ? ` • ${storeCity}` : ''}
         </span>
       </div>

@@ -439,7 +439,7 @@ export const ExpiryReturnsView: React.FC<ExpiryReturnsViewProps> = ({ store, onS
 
           <div style={{ padding: '24px', fontFamily: 'Arial, sans-serif', color: '#000' }}>
             <div style={{ textAlign: 'center', borderBottom: '2px solid #000', paddingBottom: '8px', marginBottom: '14px' }}>
-              <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 900 }}>{store?.storeName || 'M/S JANATA MEDICAL STORES'}</h2>
+              <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 900 }}>{store?.storeName || 'M/S BHOWMIK MEDICAL'}</h2>
               <div style={{ fontSize: '0.85rem' }}>{store?.address} • MOB: {store?.phone}</div>
               <div style={{ fontSize: '0.8rem', fontWeight: 700, marginTop: '2px' }}>
                 GSTIN: {store?.gstin} • DL: {store?.wholesaleDrugLicNo || store?.drugLicNo}
@@ -506,7 +506,7 @@ export const ExpiryReturnsView: React.FC<ExpiryReturnsViewProps> = ({ store, onS
 
             <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '40px', paddingTop: '10px', borderTop: '1px solid #ccc', fontSize: '0.85rem' }}>
               <div>Received By (Distributor Signature): ____________________</div>
-              <div>Authorized Signatory ({store?.storeName || 'JANATA MEDICAL STORES'})</div>
+              <div>Authorized Signatory ({store?.storeName || 'M/S BHOWMIK MEDICAL'})</div>
             </div>
           </div>
         </Modal>
