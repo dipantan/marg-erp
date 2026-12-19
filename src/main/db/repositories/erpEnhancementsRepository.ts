@@ -312,7 +312,7 @@ export const erpEnhancementsRepository = {
         `INSERT INTO stores (name, address, phone, gstin, retail_dl_no, wholesale_dl_no, operation_mode, is_active)
          VALUES (?, ?, ?, ?, ?, ?, 'BOTH', 1)`
       ).run(
-        s?.store_name || 'M/S JANATA MEDICAL STORES',
+        s?.store_name || 'M/S BHOWMIK MEDICAL',
         s?.address_line1 || '',
         s?.mobile || '',
         s?.gstin || '',

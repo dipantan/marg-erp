@@ -185,7 +185,15 @@ function runMigrations(db: Database.Database): void {
            delivery_phone = '9733178706',
            drug_lic_no = 'WB/DDP/NBO/R/791800 WB/DDP/BIO/R/791800',
            updated_at = CURRENT_TIMESTAMP
-       WHERE id = 1 AND store_name = 'M/S JANATA MEDICAL STORES'`
+       WHERE id = 1 AND UPPER(store_name) LIKE '%JANATA%'`
+    ).run()
+    db.prepare(
+      `UPDATE stores
+       SET name = 'M/S BHOWMIK MEDICAL',
+           address = 'BUNIADPUR PIR TALA, P.O-BUNIADPUR',
+           phone = '9733178706',
+           retail_dl_no = 'WB/DDP/NBO/R/791800 WB/DDP/BIO/R/791800'
+       WHERE UPPER(name) LIKE '%JANATA%'`
     ).run()
   } catch (err) {
     console.warn('Migration error updating default store_settings:', err)
@@ -239,20 +247,20 @@ export function initStoreSettings(db: Database.Database): void {
         registered_pharmacist, pharmacist_reg_no, upi_id, jurisdiction
       ) VALUES (
         1,
-        'M/S JANATA MEDICAL STORES',
+        'M/S BHOWMIK MEDICAL',
         '(Chemist & druggist)',
-        'TOWN- BUNIADPUR, P.O-BUNIADPUR',
-        'DIST -DAKSHIN DINAJPUR',
-        'DAKSHIN DINAJPUR, WEST BENGAL',
-        '9434220466',
-        '9732101206',
+        'BUNIADPUR PIR TALA, P.O-BUNIADPUR',
+        'DIST - DAKSHIN DINAJPUR',
+        'DAKSHIN DINAJPUR, 19-WEST BENGAL',
+        '9733178706',
+        '9733178706',
         '19ALGPS1320N1ZT',
-        'WD-6172-S/WD-6173-SB / WB/DDP/NBOR/R/791800',
+        'WB/DDP/NBO/R/791800 WB/DDP/BIO/R/791800',
         'WD-6172-W/WD-6173-WB / WB/DDP/NBOR/W/892100',
         '22817005000401',
         'SUJIT BHOWMIK (D.Pharm)',
         'A-29233',
-        '9434220466@upi',
+        '9733178706@upi',
         'BUNIADPUR'
       )
     `
