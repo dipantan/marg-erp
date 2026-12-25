@@ -1,4 +1,10 @@
 
+## [v0.1.13] - 2026-12-25
+
+- Added Free Scheme & Discount Calculator (Paid Qty + Free Qty like 4.5+0.5, Rate, Disc%, GST%) inside Record Purchase Bill from Dokan modal in Balance Sheet (Alt+5)
+- Automatically calculates Gross, Discount, GST, Net Payable, and Effective Cost/Unit with 1-click Apply button
+
+
 ## [v0.1.12] - 2026-12-25
 
 - Fixed Company Name (Mfg) input in Add Medicine modal so manufacturer names can be typed and persisted to SQLite (products.company_name)
