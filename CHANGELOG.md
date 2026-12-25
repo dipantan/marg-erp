@@ -1,4 +1,11 @@
 
+## [v0.1.12] - 2026-12-25
+
+- Fixed Company Name (Mfg) input in Add Medicine modal so manufacturer names can be typed and persisted to SQLite (products.company_name)
+- Added live autocomplete suggestions (datalist) when typing 2-3 letters in the Medicine Name field
+- Verified loose tablet quantity pricing calculation (qtyPack + qtyLoose / unitsPerPack)
+
+
 ## [v0.1.11] - 2026-12-19
 
 - Fixed UI refresh after "Clear Demo Data for Production" so items, customers, invoices, and alerts clear immediately from the screen
