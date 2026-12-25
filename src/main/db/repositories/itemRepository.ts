@@ -10,6 +10,7 @@ import type {
 interface ProductRow {
   id: number
   name: string
+  company_name?: string
   hsn_code: string
   pack_label: string
   units_per_pack: number
@@ -69,6 +70,7 @@ function mapProductWithBatches(p: ProductRow, batchRows: BatchRow[]): ProductWit
   return {
     id: p.id,
     name: p.name,
+    companyName: p.company_name || '',
     hsnCode: p.hsn_code,
     packLabel: p.pack_label,
     unitsPerPack: p.units_per_pack,
@@ -219,12 +221,13 @@ export const itemRepository = {
       const pRes = db
         .prepare(
           `
-        INSERT INTO products (name, hsn_code, pack_label, units_per_pack, is_schedule_h, default_gst_rate, reorder_level)
-        VALUES (@name, @hsn_code, @pack_label, @units_per_pack, @is_schedule_h, @default_gst_rate, @reorder_level)
+        INSERT INTO products (name, company_name, hsn_code, pack_label, units_per_pack, is_schedule_h, default_gst_rate, reorder_level)
+        VALUES (@name, @company_name, @hsn_code, @pack_label, @units_per_pack, @is_schedule_h, @default_gst_rate, @reorder_level)
       `
         )
         .run({
           name: input.name.trim(),
+          company_name: (input.companyName || '').trim(),
           hsn_code: input.hsnCode || '3004',
           pack_label: input.packLabel.trim(),
           units_per_pack: unitsPerPack,

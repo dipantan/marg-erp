@@ -1,4 +1,10 @@
 
+## [v0.1.11] - 2026-12-19
+
+- Fixed UI refresh after "Clear Demo Data for Production" so items, customers, invoices, and alerts clear immediately from the screen
+- Added missing dark-theme CSS styles for tables (.table-container, .data-table), forms (.form-label, .form-input), and modals (.modal-overlay, .modal-content) across Store Onboarding, Reports & GST, Sales Returns, Balance Sheet, and Store Licences
+
+
 ## [v0.1.10] - 2026-12-19
 
 - Fixed non-editable form inputs across the entire app (removed blocking user-select: none and enforced editable/no-drag input rules)

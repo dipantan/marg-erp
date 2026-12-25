@@ -132,6 +132,13 @@ function runMigrations(db: Database.Database): void {
       console.warn('Migration error on products.schedule_type:', err)
     }
   }
+  if (!checkColumn('products', 'company_name')) {
+    try {
+      db.exec(`ALTER TABLE products ADD COLUMN company_name TEXT DEFAULT '';`)
+    } catch (err) {
+      console.warn('Migration error on products.company_name:', err)
+    }
+  }
 
   // 6. customers: credit_limit
   if (!checkColumn('customers', 'credit_limit')) {

@@ -457,11 +457,20 @@ export const ItemsView: React.FC<ItemsViewProps> = ({
                     <label className="input-label">1. Medicine Name *</label>
                     <input
                       className="input-text"
-                      placeholder="e.g. PAN-D CAP"
+                      list="existing-medicines-list"
+                      placeholder="e.g. PAN-D CAP (2-3 letters to search)"
                       required
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     />
+                    <datalist id="existing-medicines-list">
+                      {items.map((m) => (
+                        <option key={m.id} value={m.name}>
+                          {m.companyName ? `${m.companyName} • ` : ''}
+                          {m.packLabel}
+                        </option>
+                      ))}
+                    </datalist>
                     {formData.name.trim().length > 0 &&
                       (() => {
                         const dup = items.find(
@@ -555,9 +564,9 @@ export const ItemsView: React.FC<ItemsViewProps> = ({
                     <label className="input-label">5. Company Name (Mfg)</label>
                     <input
                       className="input-text"
-                      placeholder="e.g. CIPLA / ZYDUS"
-                      value={formData.reorderLevel ? '' : ''}
-                      onChange={() => {}}
+                      placeholder="e.g. CIPLA / ZYDUS / CAPLET"
+                      value={formData.companyName || ''}
+                      onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
                     />
                   </div>
 

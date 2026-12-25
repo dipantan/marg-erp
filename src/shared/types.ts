@@ -38,6 +38,7 @@ export interface StoreSettings {
 export interface Product {
   id: number
   name: string
+  companyName?: string
   hsnCode: string // e.g. "3004"
   packLabel: string // e.g. "10S", "1*15", "1*4"
   unitsPerPack: number // 10, 15, 4 (used for loose division)
@@ -74,6 +75,7 @@ export interface ProductWithBatches extends Product {
 
 export interface CreateProductInput {
   name: string
+  companyName?: string
   hsnCode?: string
   packLabel: string
   unitsPerPack: number
