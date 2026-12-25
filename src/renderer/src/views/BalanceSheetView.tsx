@@ -59,6 +59,13 @@ export const BalanceSheetView: React.FC<BalanceSheetViewProps> = ({
   const [isSupplierPaymentModalOpen, setIsSupplierPaymentModalOpen] = useState(false)
   const [isCustomerPaymentModalOpen, setIsCustomerPaymentModalOpen] = useState(false)
 
+  // Purchase Free Scheme & Discount Calculator (e.g. 4.5 + 0.5 free, 6% disc, 5% GST)
+  const [schemePaidQty, setSchemePaidQty] = useState<string>('4.5')
+  const [schemeFreeQty, setSchemeFreeQty] = useState<string>('0.5')
+  const [schemeRate, setSchemeRate] = useState<string>('')
+  const [schemeDiscPct, setSchemeDiscPct] = useState<string>('6')
+  const [schemeGstPct, setSchemeGstPct] = useState<string>('5')
+
   // Form states
   const [supplierFormData, setSupplierFormData] = useState<CreateSupplierInput>({
     name: '',
@@ -896,6 +903,115 @@ export const BalanceSheetView: React.FC<BalanceSheetViewProps> = ({
                   onChange={(e) => setPurchaseFormData({ ...purchaseFormData, billDate: e.target.value })}
                 />
               </div>
+            </div>
+
+            {/* Free Scheme & Discount Calculator (e.g. 4.5 + 0.5 Free, 6% Disc, 5% GST) */}
+            <div
+              style={{
+                padding: '12px',
+                background: 'rgba(99, 102, 241, 0.08)',
+                border: '1px solid rgba(99, 102, 241, 0.3)',
+                borderRadius: '8px',
+                marginBottom: '12px'
+              }}
+            >
+              <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#818cf8', marginBottom: '8px' }}>
+                Free Scheme &amp; Discount Calculator (e.g. 4.5 + 0.5 Free, 6% Disc)
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '8px' }}>
+                <input
+                  type="number"
+                  step="0.01"
+                  className="input-text"
+                  placeholder="Paid Qty"
+                  title="Paid Qty (e.g. 4.5)"
+                  value={schemePaidQty}
+                  onChange={(e) => setSchemePaidQty(e.target.value)}
+                />
+                <input
+                  type="number"
+                  step="0.01"
+                  className="input-text"
+                  placeholder="Free Qty"
+                  title="Free Scheme Qty (e.g. 0.5)"
+                  value={schemeFreeQty}
+                  onChange={(e) => setSchemeFreeQty(e.target.value)}
+                />
+                <input
+                  type="number"
+                  step="0.01"
+                  className="input-text"
+                  placeholder="Rate (₹)"
+                  title="Purchase Rate per unit"
+                  value={schemeRate}
+                  onChange={(e) => setSchemeRate(e.target.value)}
+                />
+                <input
+                  type="number"
+                  step="0.1"
+                  className="input-text"
+                  placeholder="Disc %"
+                  title="Discount %"
+                  value={schemeDiscPct}
+                  onChange={(e) => setSchemeDiscPct(e.target.value)}
+                />
+                <input
+                  type="number"
+                  step="0.1"
+                  className="input-text"
+                  placeholder="GST %"
+                  title="GST %"
+                  value={schemeGstPct}
+                  onChange={(e) => setSchemeGstPct(e.target.value)}
+                />
+              </div>
+              {(() => {
+                const paid = parseFloat(schemePaidQty) || 0
+                const free = parseFloat(schemeFreeQty) || 0
+                const rate = parseFloat(schemeRate) || 0
+                const disc = parseFloat(schemeDiscPct) || 0
+                const gst = parseFloat(schemeGstPct) || 0
+                if (paid <= 0 || rate <= 0) return null
+                const gross = paid * rate
+                const discAmt = (gross * disc) / 100
+                const taxable = gross - discAmt
+                const gstAmt = (taxable * gst) / 100
+                const net = Math.round(taxable + gstAmt)
+                const effRate = paid + free > 0 ? net / (paid + free) : rate
+                return (
+                  <div
+                    style={{
+                      marginTop: '8px',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      fontSize: '0.78rem',
+                      color: '#cbd5e1',
+                      flexWrap: 'wrap',
+                      gap: '8px'
+                    }}
+                  >
+                    <span>
+                      Gross: ₹{gross.toFixed(2)} • Disc: -₹{discAmt.toFixed(2)} • GST: +₹{gstAmt.toFixed(2)} •{' '}
+                      <strong style={{ color: '#34d399' }}>Net: ₹{net.toFixed(2)}</strong> • Eff. Cost/Unit:{' '}
+                      <strong>₹{effRate.toFixed(2)}</strong>
+                    </span>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() =>
+                        setPurchaseFormData({
+                          ...purchaseFormData,
+                          totalAmount: net,
+                          notes: `Scheme ${paid}+${free} Free @ ₹${rate} | Disc ${disc}% | GST ${gst}% | Eff ₹${effRate.toFixed(2)}/unit`
+                        })
+                      }
+                    >
+                      Apply ₹{net.toFixed(2)}
+                    </button>
+                  </div>
+                )
+              })()}
             </div>
 
             <div className="form-grid-2">
