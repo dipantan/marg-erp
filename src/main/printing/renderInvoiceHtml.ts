@@ -245,7 +245,7 @@ export function renderInvoiceHtml(
           <div>${store.address}</div>
           <div>TOWN- ${store.city}, DIST -${store.district}</div>
           <div>MOB-${store.phone}</div>
-          <div style="margin-top: 3px;">GSTIN : ${store.gstin}</div>
+          ${store.gstin?.trim() ? `<div style="margin-top: 3px;">GSTIN : ${store.gstin.trim()}</div>` : ''}
           <div>${isWholesale ? 'Wholesale Drug Lic (Form 20B/21B)' : 'Retail Drug Lic (Form 20/21)'} - ${activeDrugLic}</div>
           <div>FSSAI-${store.fssaiNo}</div>
         </td>

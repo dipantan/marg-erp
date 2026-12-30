@@ -39,8 +39,20 @@ export async function printInvoiceSilent(invoice: Invoice, store: StoreSettings)
 
   await printWindow.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(htmlContent)}`)
 
-  // 4. Trigger print (silent if configured, or system print dialog)
+  // 4. Trigger print (opens native print dialog) with guaranteed cleanup
   return new Promise((resolve) => {
+    let settled = false
+    const finish = (ok: boolean): void => {
+      if (settled) return
+      settled = true
+      if (!printWindow.isDestroyed()) {
+        printWindow.destroy()
+      }
+      resolve(ok)
+    }
+
+    printWindow.on('closed', () => finish(true))
+
     printWindow.webContents.print(
       {
         silent: false, // Opens native print dialog so user can pick physical printer / save PDF
@@ -48,12 +60,11 @@ export async function printInvoiceSilent(invoice: Invoice, store: StoreSettings)
         margins: { marginType: 'none' }
       },
       (success, failureReason) => {
-        printWindow.close()
         if (!success && failureReason !== 'cancelled') {
           console.error('Print failed:', failureReason)
-          resolve(false)
+          finish(false)
         } else {
-          resolve(true)
+          finish(true)
         }
       }
     )

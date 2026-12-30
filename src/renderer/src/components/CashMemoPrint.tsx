@@ -169,7 +169,9 @@ export const CashMemoPrint: React.FC<CashMemoPrintProps> = ({ invoice, store, on
               TOWN- {store?.city || 'BUNIADPUR'}, DIST -{store?.district || 'DAKSHIN DINAJPUR'}
             </div>
             <div className="memo-contact">MOB-{store?.phone || '9434220466'}</div>
-            <div className="memo-lic-line">GSTIN : {store?.gstin || '19ALGPS1320N1ZT'}</div>
+            {store?.gstin?.trim() ? (
+              <div className="memo-lic-line">GSTIN : {store.gstin.trim()}</div>
+            ) : null}
             <div className="memo-lic-line">
               {isWholesale ? 'Wholesale Drug Lic' : 'Retail Drug Lic'} - {activeDrugLic}
             </div>

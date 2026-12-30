@@ -69,6 +69,8 @@ export const ItemsView: React.FC<ItemsViewProps> = ({
   const [submitting, setSubmitting] = useState(false)
   const [submittingBatch, setSubmittingBatch] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
+  const [freeSchemeQty, setFreeSchemeQty] = useState<number>(0)
+  const [batchFreeQty, setBatchFreeQty] = useState<number>(0)
 
   const handleSubmit = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault()
@@ -80,11 +82,32 @@ export const ItemsView: React.FC<ItemsViewProps> = ({
     setSubmitting(true)
     setErrorMessage('')
 
-    const success = await onAddItem(formData)
+    const paidStrips = formData.initialBatch?.stockStrips || 0
+    const freeStrips = freeSchemeQty || 0
+    const totalStrips = paidStrips + freeStrips
+    const rawRate = formData.initialBatch?.purchaseRate || 0
+    const effectiveRate =
+      freeStrips > 0 && totalStrips > 0
+        ? Math.round(((paidStrips * rawRate) / totalStrips) * 100) / 100
+        : rawRate
+
+    const payload: CreateProductInput = {
+      ...formData,
+      initialBatch: formData.initialBatch
+        ? {
+            ...formData.initialBatch,
+            stockStrips: totalStrips,
+            purchaseRate: effectiveRate
+          }
+        : undefined
+    }
+
+    const success = await onAddItem(payload)
     setSubmitting(false)
 
     if (success) {
       setIsModalOpen(false)
+      setFreeSchemeQty(0)
       setFormData({
         name: '',
         hsnCode: '3004',
@@ -113,11 +136,23 @@ export const ItemsView: React.FC<ItemsViewProps> = ({
 
     setSubmittingBatch(true)
     if (onAddBatch) {
+      const paidStrips = batchFormData.stockStrips || 0
+      const freeStrips = batchFreeQty || 0
+      const totalStrips = paidStrips + freeStrips
+      const rawRate = batchFormData.purchaseRate || 0
+      const effectiveRate =
+        freeStrips > 0 && totalStrips > 0
+          ? Math.round(((paidStrips * rawRate) / totalStrips) * 100) / 100
+          : rawRate
+
       const success = await onAddBatch({
         ...batchFormData,
-        productId: selectedProductForBatch.id
+        productId: selectedProductForBatch.id,
+        stockStrips: totalStrips,
+        purchaseRate: effectiveRate
       })
       if (success) {
+        setBatchFreeQty(0)
         setSelectedProductForBatch(null)
       }
     }
@@ -559,31 +594,14 @@ export const ItemsView: React.FC<ItemsViewProps> = ({
                   </div>
                 </div>
 
-                <div className="form-grid-2">
-                  <div className="input-group">
-                    <label className="input-label">5. Company Name (Mfg)</label>
-                    <input
-                      className="input-text"
-                      placeholder="e.g. CIPLA / ZYDUS / CAPLET"
-                      value={formData.companyName || ''}
-                      onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
-                    />
-                  </div>
-
-                  <div className="input-group">
-                    <label className="input-label">Reorder Alert Level (Strips)</label>
-                    <input
-                      type="number"
-                      className="input-text"
-                      value={formData.reorderLevel}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          reorderLevel: parseInt(e.target.value, 10) || 10
-                        })
-                      }
-                    />
-                  </div>
+                <div className="input-group" style={{ marginBottom: '8px' }}>
+                  <label className="input-label">5. Company Name (Mfg)</label>
+                  <input
+                    className="input-text"
+                    placeholder="e.g. CIPLA / ZYDUS / CAPLET"
+                    value={formData.companyName || ''}
+                    onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
+                  />
                 </div>
 
                 <div
@@ -754,7 +772,45 @@ export const ItemsView: React.FC<ItemsViewProps> = ({
                         }
                       />
                     </div>
+
+                    <div className="input-group">
+                      <label className="input-label">Free / Scheme Qty (e.g. 5 in 25+5)</label>
+                      <input
+                        type="number"
+                        step="0.5"
+                        min="0"
+                        className="input-text"
+                        placeholder="0"
+                        value={freeSchemeQty || ''}
+                        onChange={(e) => setFreeSchemeQty(parseFloat(e.target.value) || 0)}
+                      />
+                    </div>
                   </div>
+                  {freeSchemeQty > 0 && (
+                    <div
+                      style={{
+                        marginTop: '8px',
+                        padding: '6px 10px',
+                        background: 'rgba(16, 185, 129, 0.12)',
+                        border: '1px solid rgba(16, 185, 129, 0.35)',
+                        borderRadius: '6px',
+                        fontSize: '0.78rem',
+                        color: '#34d399'
+                      }}
+                    >
+                      Scheme Applied: {formData.initialBatch?.stockStrips || 0} + {freeSchemeQty} Free ={' '}
+                      <strong>{(formData.initialBatch?.stockStrips || 0) + freeSchemeQty} Total Packs</strong>{' '}
+                      • Eff. Cost/Pack:{' '}
+                      <strong>
+                        ₹
+                        {(
+                          ((formData.initialBatch?.stockStrips || 0) *
+                            (formData.initialBatch?.purchaseRate || 0)) /
+                          Math.max(0.01, (formData.initialBatch?.stockStrips || 0) + freeSchemeQty)
+                        ).toFixed(2)}
+                      </strong>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -893,7 +949,44 @@ export const ItemsView: React.FC<ItemsViewProps> = ({
                       }
                     />
                   </div>
+
+                  <div className="input-group">
+                    <label className="input-label">Free / Scheme Qty (e.g. 5 in 25+5)</label>
+                    <input
+                      type="number"
+                      step="0.5"
+                      min="0"
+                      className="input-text"
+                      placeholder="0"
+                      value={batchFreeQty || ''}
+                      onChange={(e) => setBatchFreeQty(parseFloat(e.target.value) || 0)}
+                    />
+                  </div>
                 </div>
+                {batchFreeQty > 0 && (
+                  <div
+                    style={{
+                      marginTop: '8px',
+                      padding: '6px 10px',
+                      background: 'rgba(16, 185, 129, 0.12)',
+                      border: '1px solid rgba(16, 185, 129, 0.35)',
+                      borderRadius: '6px',
+                      fontSize: '0.78rem',
+                      color: '#34d399'
+                    }}
+                  >
+                    Scheme Applied: {batchFormData.stockStrips || 0} + {batchFreeQty} Free ={' '}
+                    <strong>{(batchFormData.stockStrips || 0) + batchFreeQty} Total Packs</strong> • Eff.
+                    Cost/Pack:{' '}
+                    <strong>
+                      ₹
+                      {(
+                        ((batchFormData.stockStrips || 0) * (batchFormData.purchaseRate || 0)) /
+                        Math.max(0.01, (batchFormData.stockStrips || 0) + batchFreeQty)
+                      ).toFixed(2)}
+                    </strong>
+                  </div>
+                )}
               </div>
 
               <div className="modal-footer">

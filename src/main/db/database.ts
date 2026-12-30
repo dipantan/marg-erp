@@ -205,6 +205,14 @@ function runMigrations(db: Database.Database): void {
   } catch (err) {
     console.warn('Migration error updating default store_settings:', err)
   }
+
+  // 10. Clear legacy demo GSTIN if still untouched
+  try {
+    db.prepare(`UPDATE store_settings SET gstin = '' WHERE id = 1 AND gstin = '19ALGPS1320N1ZT'`).run()
+    db.prepare(`UPDATE stores SET gstin = '' WHERE gstin = '19ALGPS1320N1ZT'`).run()
+  } catch (err) {
+    console.warn('Migration error clearing legacy demo GSTIN:', err)
+  }
 }
 
 export function initDatabase(): Database.Database {
@@ -261,7 +269,7 @@ export function initStoreSettings(db: Database.Database): void {
         'DAKSHIN DINAJPUR, 19-WEST BENGAL',
         '9733178706',
         '9733178706',
-        '19ALGPS1320N1ZT',
+        '',
         'WB/DDP/NBO/R/791800 WB/DDP/BIO/R/791800',
         'WD-6172-W/WD-6173-WB / WB/DDP/NBOR/W/892100',
         '22817005000401',

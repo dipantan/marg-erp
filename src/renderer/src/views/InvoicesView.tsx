@@ -734,98 +734,102 @@ export const InvoicesView: React.FC<InvoicesViewProps> = ({
                 )}
               </div>
 
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns:
-                    invoiceType === 'WHOLESALE'
-                      ? '2fr 1fr 90px 80px auto'
-                      : '2fr 1fr 70px 70px 70px auto',
-                  gap: '10px',
-                  alignItems: 'flex-end'
-                }}
-              >
-                <div className="input-group">
-                  <label className="input-label">Medicine Name</label>
-                  <select
-                    className="input-select"
-                    value={selectedProductId || items[0]?.id}
-                    onChange={(e) => {
-                      const pId = parseInt(e.target.value, 10)
-                      setSelectedProductId(pId)
-                      const prod = items.find((i) => i.id === pId)
-                      setSelectedBatchId(prod?.batches?.[0]?.id)
-                    }}
-                  >
-                    {items.map((i) => {
-                      const b = i.batches?.[0]
-                      return (
-                        <option key={i.id} value={i.id}>
-                          {i.name} (₹{b?.mrp?.toFixed(2) || '0.00'} | {i.packLabel})
-                        </option>
-                      )
-                    })}
-                  </select>
-                </div>
-
-                <div className="input-group">
-                  <label className="input-label">Batch (FEFO)</label>
-                  <select
-                    className="input-select"
-                    value={currentSelectedBatch?.id}
-                    onChange={(e) => setSelectedBatchId(parseInt(e.target.value, 10))}
-                  >
-                    {currentSelectedProduct?.batches?.map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {b.batchNo} ({b.expDate}) ₹{b.mrp.toFixed(2)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="input-group">
-                  <label className="input-label">Qty (Strips/Packs)</label>
-                  <input
-                    type="number"
-                    min="1"
-                    className="input-text"
-                    value={qtyPack}
-                    onChange={(e) => setQtyPack(parseInt(e.target.value, 10) || 0)}
-                  />
-                </div>
-
-                {/* Loose Quantity - Only in Retail Mode */}
-                {invoiceType === 'RETAIL' ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <div className="form-grid-2" style={{ gap: '10px' }}>
                   <div className="input-group">
-                    <label className="input-label">Qty (Loose)</label>
+                    <label className="input-label">Medicine Name</label>
+                    <select
+                      className="input-select"
+                      value={selectedProductId || items[0]?.id}
+                      onChange={(e) => {
+                        const pId = parseInt(e.target.value, 10)
+                        setSelectedProductId(pId)
+                        const prod = items.find((i) => i.id === pId)
+                        setSelectedBatchId(prod?.batches?.[0]?.id)
+                      }}
+                    >
+                      {items.map((i) => {
+                        const b = i.batches?.[0]
+                        return (
+                          <option key={i.id} value={i.id}>
+                            {i.name} (₹{b?.mrp?.toFixed(2) || '0.00'} | {i.packLabel})
+                          </option>
+                        )
+                      })}
+                    </select>
+                  </div>
+
+                  <div className="input-group">
+                    <label className="input-label">Batch (FEFO)</label>
+                    <select
+                      className="input-select"
+                      value={currentSelectedBatch?.id}
+                      onChange={(e) => setSelectedBatchId(parseInt(e.target.value, 10))}
+                    >
+                      {currentSelectedProduct?.batches?.map((b) => (
+                        <option key={b.id} value={b.id}>
+                          {b.batchNo} ({b.expDate}) ₹{b.mrp.toFixed(2)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns:
+                      invoiceType === 'WHOLESALE'
+                        ? '1fr 1fr auto'
+                        : '1fr 1fr 1fr auto',
+                    gap: '10px',
+                    alignItems: 'flex-end'
+                  }}
+                >
+                  <div className="input-group">
+                    <label className="input-label">Qty (Strips/Packs)</label>
                     <input
                       type="number"
                       min="0"
                       className="input-text"
-                      value={qtyLoose}
-                      onChange={(e) => setQtyLoose(parseInt(e.target.value, 10) || 0)}
+                      value={qtyPack}
+                      onChange={(e) => setQtyPack(parseInt(e.target.value, 10) || 0)}
                     />
                   </div>
-                ) : null}
 
-                <div className="input-group">
-                  <label className="input-label">Disc %</label>
-                  <input
-                    type="number"
-                    className="input-text"
-                    value={discountPercent}
-                    onChange={(e) => setDiscountPercent(parseFloat(e.target.value) || 0)}
-                  />
+                  {/* Loose Quantity - Only in Retail Mode */}
+                  {invoiceType === 'RETAIL' ? (
+                    <div className="input-group">
+                      <label className="input-label">Qty (Loose)</label>
+                      <input
+                        type="number"
+                        min="0"
+                        className="input-text"
+                        value={qtyLoose}
+                        onChange={(e) => setQtyLoose(parseInt(e.target.value, 10) || 0)}
+                      />
+                    </div>
+                  ) : null}
+
+                  <div className="input-group">
+                    <label className="input-label">Disc %</label>
+                    <input
+                      type="number"
+                      className="input-text"
+                      value={discountPercent}
+                      onChange={(e) => setDiscountPercent(parseFloat(e.target.value) || 0)}
+                    />
+                  </div>
+
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    style={{ height: '38px', padding: '0 20px', fontWeight: 600, whiteSpace: 'nowrap' }}
+                    onClick={handleAddLineItem}
+                  >
+                    + Add Line
+                  </button>
                 </div>
-
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  style={{ height: '38px', padding: '0 16px', fontWeight: 600 }}
-                  onClick={handleAddLineItem}
-                >
-                  Add Line
-                </button>
               </div>
 
               {invoiceType === 'WHOLESALE' && (
