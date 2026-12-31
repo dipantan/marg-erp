@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS store_settings (
   gstin TEXT NOT NULL DEFAULT '',
   drug_lic_no TEXT NOT NULL DEFAULT 'WB/DDP/NBO/R/791800 WB/DDP/BIO/R/791800',
   drug_lic_no_wholesale TEXT DEFAULT 'WD-6172-W/WD-6173-WB / WB/DDP/NBOR/W/892100',
-  fssai_no TEXT DEFAULT '22817005000401',
+  fssai_no TEXT DEFAULT '22826074000241',
   registered_pharmacist TEXT DEFAULT 'SUJIT BHOWMIK (D.Pharm)',
   pharmacist_reg_no TEXT DEFAULT 'A-29233',
   upi_id TEXT DEFAULT '9434220466@upi',

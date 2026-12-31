@@ -175,7 +175,7 @@ export const CashMemoPrint: React.FC<CashMemoPrintProps> = ({ invoice, store, on
             <div className="memo-lic-line">
               {isWholesale ? 'Wholesale Drug Lic' : 'Retail Drug Lic'} - {activeDrugLic}
             </div>
-            <div className="memo-lic-line">FSSAI-{store?.fssaiNo || '22817005000401'}</div>
+            <div className="memo-lic-line">FSSAI-{store?.fssaiNo || '22826074000241'}</div>
           </div>
 
           {/* QR Code Scan & Pay */}

@@ -1,4 +1,13 @@
 
+## [v0.1.14] - 2026-12-30
+
+- Fixed horizontal scrolling on Add Line inside Create Invoice modal with clean 2-row responsive layout
+- Removed unused Reorder Alert Level field from Add Medicine modal
+- Made GSTIN fully optional: cleared legacy demo GSTIN, migrated untouched demo records, and hid GSTIN line on printed bills when empty
+- Fixed stale print window issue by destroying print windows immediately after print/cancel
+- Added Free / Scheme Qty (e.g. 25+5, 4.5+0.5) to both Add Medicine and Add Batch modals with automatic total stock and effective cost/pack calculation for accurate profit reporting
+
+
 ## [v0.1.13] - 2026-12-25
 
 - Added Free Scheme & Discount Calculator (Paid Qty + Free Qty like 4.5+0.5, Rate, Disc%, GST%) inside Record Purchase Bill from Dokan modal in Balance Sheet (Alt+5)

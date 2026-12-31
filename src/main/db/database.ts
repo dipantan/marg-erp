@@ -213,6 +213,16 @@ function runMigrations(db: Database.Database): void {
   } catch (err) {
     console.warn('Migration error clearing legacy demo GSTIN:', err)
   }
+
+  // 11. Update FSSAI Registration Number to M/S BHOWMIK MEDICAL (22826074000241)
+  try {
+    db.prepare(
+      `UPDATE store_settings SET fssai_no = '22826074000241', updated_at = CURRENT_TIMESTAMP
+       WHERE id = 1 AND (fssai_no = '22817005000401' OR fssai_no IS NULL OR fssai_no = '')`
+    ).run()
+  } catch (err) {
+    console.warn('Migration error updating FSSAI number:', err)
+  }
 }
 
 export function initDatabase(): Database.Database {
@@ -272,7 +282,7 @@ export function initStoreSettings(db: Database.Database): void {
         '',
         'WB/DDP/NBO/R/791800 WB/DDP/BIO/R/791800',
         'WD-6172-W/WD-6173-WB / WB/DDP/NBOR/W/892100',
-        '22817005000401',
+        '22826074000241',
         'SUJIT BHOWMIK (D.Pharm)',
         'A-29233',
         '9733178706@upi',
@@ -321,7 +331,7 @@ export function getStoreSettings(): StoreSettings {
     drugLicNo: row.drug_lic_no,
     wholesaleDrugLicNo:
       row.drug_lic_no_wholesale || 'WD-6172-W/WD-6173-WB / WB/DDP/NBOR/W/892100',
-    fssaiNo: row.fssai_no || '22817005000401',
+    fssaiNo: row.fssai_no || '22826074000241',
     registeredPharmacist: row.registered_pharmacist || 'SUJIT BHOWMIK (D.Pharm)',
     pharmacistRegNo: row.pharmacist_reg_no || 'A-29233',
     upiId: row.upi_id || '9434220466@upi',
